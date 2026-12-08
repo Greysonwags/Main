@@ -1,0 +1,131 @@
+<!doctype html>
+<html data-width="1080" data-height="1920" data-fps="30" data-safe-zone="shorts">
+<head>
+<!--
+  DIRECTION
+  Look: warm, clean menswear lookbook. Sage green (from the sweater), cream paper, deep forest ink,
+        tan accent (zipper pull / chinos). Soft grain-free gradients, rounded product card.
+  Type: Bebas Neue for headlines (tall, bold, TikTok-native), Inter 800 for labels.
+  Motion: fast in (expo.out), soft settles, slow ambient pushes; whip-up transitions between scenes.
+  Shot list (10 s total):
+    S1 0.0–2.8  Selfie full-bleed, slow push. Hook "FOUND THE / WINTER QUARTER-ZIP" on frame 0.
+    S2 2.4–7.4  Product card. Camera pushes into 3 details, a label chip for each:
+                collar/zip → cable knit → ribbed cuffs. Pulls back out at the end.
+    S3 7.0–10.0 End card: product small, "LINK'S IN MY SHOP", bouncing arrow, affiliate disclosure.
+  Copy only states what is visible in the product photo (no material, price or performance claims).
+-->
+<style>
+  :root { --sage:#7f9a86; --sage-d:#4f6a57; --cream:#f3efe6; --ink:#16201a; --tan:#d8b88a; }
+  body { background: var(--ink); color: var(--cream); font-family: Inter, sans-serif; overflow: hidden; }
+  .bebas { font-family: 'Bebas Neue', sans-serif; font-weight: 400; letter-spacing: .01em; }
+
+  /* ---------- S1: selfie hook ---------- */
+  #s1 .photo { position:absolute; inset:0; background: url(assets/selfie.jpg) center 40% / cover; transform-origin: 50% 35%; }
+  #s1 .shade-top { position:absolute; left:0; right:0; top:0; height:300px; background: linear-gradient(#0e161199, #0e161100); }
+  #s1 .shade-bot { position:absolute; left:0; right:0; bottom:0; height:1150px; background: linear-gradient(#0e161100, #0e1611d9 45%, #0e1611f2); }
+  #hook { position:absolute; left:70px; right:70px; top:930px; transform-origin:50% 100%; margin:0; font-size:150px; line-height:.88; text-align:center; text-shadow: 0 8px 40px #000a; }
+  #hook .w { display:inline-block; }
+  #hook em { font-style:normal; color: var(--tan); }
+  #sub1 { position:absolute; left:80px; right:80px; top:1300px; text-align:center; font-size:64px; font-weight:800; line-height:1.1; }
+  #sub1 .w { display:inline-block; }
+  #sub1 b { color: var(--ink); background: var(--tan); padding: 0 .18em; border-radius: .18em; }
+
+  /* ---------- S2: product details ---------- */
+  #s2 { background: radial-gradient(120% 80% at 50% 30%, #fbf8f1, var(--cream) 55%, #e3dccd); color: var(--ink); }
+  #s2 .blob { position:absolute; width:1100px; height:1100px; border-radius:50%; background: var(--sage); opacity:.28; filter: blur(140px); left:-300px; top:300px; }
+  #card { position:absolute; left:110px; top:250px; width:860px; height:1126px; border-radius:44px; overflow:hidden;
+          background:#fff; box-shadow: 0 50px 120px -40px #1d2a2266, 0 0 0 2px #00000008; }
+  #prod { position:absolute; inset:0; background: url(assets/quarter-zip.png) center / cover; transform-origin: 50% 50%; }
+  .chip { position:absolute; left:0; right:0; top:1420px; text-align:center; }
+  .chip span { display:inline-block; font-size:66px; font-weight:800; letter-spacing:-.02em; padding: .22em .6em .26em;
+               border-radius: 999px; background: var(--ink); color: var(--cream); box-shadow: 0 20px 50px -20px #000a; }
+  .chip span i { font-style: normal; color: var(--tan); }
+  #count { position:absolute; left:150px; top:290px; font-size:46px; font-weight:800; color: var(--ink); background:#ffffffd9;
+           padding:.15em .5em; border-radius:999px; z-index:2; }
+
+  /* ---------- S3: end card ---------- */
+  #s3 { background: radial-gradient(110% 70% at 50% 25%, var(--sage), var(--sage-d) 60%, #2d3f33); }
+  #s3 .ring { position:absolute; left:50%; top:610px; width:760px; height:760px; margin:-380px 0 0 -380px; border-radius:50%;
+              border: 3px solid #f3efe633; }
+  #mini { position:absolute; left:50%; top:300px; width:500px; height:654px; margin-left:-250px; border-radius:36px;
+          background:#fff url(assets/quarter-zip.png) center / cover; box-shadow: 0 50px 100px -30px #0008; }
+  #cta { position:absolute; left:60px; right:60px; top:1010px; margin:0; text-align:center; font-size:170px; line-height:.9; }
+  #cta .w { display:inline-block; }
+  #cta em { font-style: normal; color: var(--tan); }
+  #arrow { position:absolute; left:50%; top:1350px; width:90px; margin-left:-45px; }
+  #disc { position:absolute; left:80px; right:80px; top:1475px; text-align:center; font-size:40px; font-weight:700; color:#f3efe6e6; }
+</style>
+</head>
+<body>
+<main data-sequence>
+
+  <section class="scene" id="s1" data-duration="2.8">
+    <div class="photo"></div>
+    <div class="shade-top"></div>
+    <div class="shade-bot"></div>
+    <h1 id="hook" class="bebas"><span class="w">FOUND</span> <span class="w">THE</span> <span class="w"><em>WINTER</em></span><br><span class="w"><em>QUARTER-ZIP</em></span></h1>
+    <div id="sub1"><span class="w">you</span> <span class="w">need</span> <span class="w"><b>this</b></span></div>
+  </section>
+
+  <section class="scene" id="s2" data-duration="5" data-transition="whip-up 0.4">
+    <div class="blob"></div>
+    <div id="card"><div id="prod"></div></div>
+    <div class="chip" id="c1" data-check="quick-ok"><span><i>1</i>&nbsp; Quarter-zip collar</span></div>
+    <div class="chip" id="c2" data-check="quick-ok"><span><i>2</i>&nbsp; Chunky cable knit</span></div>
+    <div class="chip" id="c3" data-check="quick-ok"><span><i>3</i>&nbsp; Ribbed cuffs + hem</span></div>
+  </section>
+
+  <section class="scene" id="s3" data-duration="3" data-transition="whip-up 0.4">
+    <div class="ring"></div>
+    <div id="mini"></div>
+    <h2 id="cta" class="bebas"><span class="w">LINK'S</span> <span class="w">IN</span> <span class="w">MY</span><br><span class="w"><em>SHOP</em></span></h2>
+    <svg id="arrow" viewBox="0 0 90 90"><path d="M45 8 V74 M16 48 L45 78 L74 48" fill="none" stroke="#d8b88a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div id="disc" data-check="quick-ok">Affiliate link · I may earn a commission</div>
+  </section>
+
+</main>
+<script>
+  // ---------- S1 ----------
+  gm.timeline('#s1')
+    .fromTo('#s1 .photo', { scale: 1.12 }, { scale: 1.02, duration: 2.8, ease: 'sine.out' }, 0)            // ambient push-out settle
+    .from('#hook .w', { y: 50, opacity: .85, filter: 'blur(3px)', duration: .45, ease: 'expo.out', stagger: .05 }, 0)
+    .fromTo('#hook em', { color: '#f3efe6' }, { color: '#d8b88a', duration: .3 }, .6)
+    .from('#sub1 .w', { y: 40, scale: .7, opacity: 0, duration: .28, ease: 'back.out(2.2)', stagger: .1 }, .7)
+    .from('#sub1 b', { scale: .6, duration: .3, ease: 'back.out(2.4)' }, 1.1)
+    .to('#hook', { scale: .95, duration: 1.4, ease: 'sine.inOut' }, 1.2);
+
+  // ---------- S2 ----------
+  // Detail positions inside the product photo (fraction of the card), and push scale.
+  const shots = [
+    { o: '44% 24%', s: 2.1 },   // collar + zip pull
+    { o: '50% 58%', s: 1.9 },   // cable knit on the chest
+    { o: '14% 80%', s: 2.0 },   // ribbed cuff
+  ];
+  const t2 = gm.timeline('#s2');
+  t2.from('#card', { y: 260, scale: .9, opacity: 0, rotate: -3, duration: .7, ease: 'expo.out' }, 0)
+    .to('.blob', { x: 380, y: -200, duration: 5, ease: 'sine.inOut' }, 0);
+  shots.forEach((sh, i) => {
+    const t = .55 + i * 1.35, chip = `#c${i + 1} span`;
+    t2.set('#prod', { transformOrigin: sh.o }, t)
+      .to('#prod', { scale: sh.s, duration: .7, ease: 'power3.inOut' }, t)
+      .from(chip, { y: 60, scale: .7, opacity: 0, duration: .3, ease: 'back.out(2)' }, t + .05)
+      .to(chip, { y: -40, opacity: 0, duration: .14, ease: 'power2.in' }, i < 2 ? t + 1.22 : 4.7);
+    if (i < 2) t2.to('#prod', { scale: 1, duration: .45, ease: 'power2.inOut' }, t + .9);
+  });
+  t2.to('#prod', { scale: 1, duration: .6, ease: 'power2.inOut' }, 4.3)
+    .to('#card', { scale: 1.03, duration: .6, ease: 'sine.inOut' }, 4.3);
+
+  // ---------- S3 ----------
+  gm.timeline('#s3')
+    .from('#mini', { y: -120, scale: .8, opacity: 0, rotate: 4, duration: .6, ease: 'expo.out' }, 0)
+    .from('#s3 .ring', { scale: .4, opacity: 0, duration: 1, ease: 'expo.out' }, .05)
+    .to('#s3 .ring', { scale: 1.15, duration: 2, ease: 'sine.inOut' }, 1)
+    .from('#cta .w', { y: 110, opacity: 0, filter: 'blur(8px)', duration: .45, ease: 'expo.out', stagger: .07 }, .25)
+    .from('#cta em', { scale: .6, duration: .4, ease: 'back.out(2.6)' }, .6)
+    .from('#arrow', { y: -40, opacity: 0, duration: .35, ease: 'back.out(2)' }, .8)
+    .to('#arrow', { keyframes: [{ y: 22, duration: .3, ease: 'sine.inOut' }, { y: 0, duration: .3, ease: 'sine.inOut' }], repeat: 2 }, 1.15)
+    .from('#disc', { opacity: 0, y: 20, duration: .35, ease: 'power3.out' }, .15)
+    .to('#mini', { y: -14, duration: 2.2, ease: 'sine.inOut' }, .7);
+</script>
+</body>
+</html>

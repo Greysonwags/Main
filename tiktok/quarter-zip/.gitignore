@@ -1,0 +1,4 @@
+# Photos and rendered videos stay out of this public repo (personal photo, seller image).
+assets/
+out/
+.gm-parts/
