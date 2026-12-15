@@ -1,1 +1,26 @@
-{"skill": "ed2b0485.364c72c5", "harness": "1.1", "name": "Step Tiers", "prompt": "do a daily step counter widget, and have like different tiers, like a game almost", "look": {"level": 4, "style": "Level up bar", "idea": "Today's steps and the tier they reached", "hero": "The step count over a 5-segment XP bar", "archetype": "tiles", "palette": "deep violet ground, tier colors bronze to diamond", "type": "rounded, count 34"}, "hosts": [], "location": false, "settings": [], "connector": null, "updates": [{"kind": "clock", "origin": "inferred", "every": 1440}]}
+{
+ "skill": "ed2b0485.c161a288",
+ "harness": "1.1",
+ "name": "Step Tiers",
+ "prompt": "do a daily step counter widget, and have like different tiers, like a game almost. make the tiers animals",
+ "look": {
+  "level": 4,
+  "style": "Level up bar",
+  "idea": "Today's steps and the tier they reached",
+  "hero": "The step count over a 5-segment XP bar",
+  "archetype": "tiles",
+  "palette": "deep violet ground, tier colors bronze to diamond",
+  "type": "rounded, count 34"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

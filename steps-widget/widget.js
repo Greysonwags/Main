@@ -1,12 +1,12 @@
 // Steps: a daily step count that levels up through 5 tiers, like a game.
 // The iPhone gives widgets no step count, so steps are added with buttons.
 const TIERS = [
-  { name: "Start", at: 0, color: null },
-  { name: "Bronze", at: 2500, color: "#D08A4E" },
-  { name: "Silver", at: 5000, color: "#C9CED8" },
-  { name: "Gold", at: 7500, color: "#FFD23F" },
-  { name: "Platinum", at: 10000, color: "#7FE3D6" },
-  { name: "Diamond", at: 15000, color: "#8FB8FF" },
+  { name: "Beetle", at: 0, color: null, icon: "bug-beetle" },
+  { name: "Rabbit", at: 2500, color: "#D08A4E", icon: "rabbit" },
+  { name: "Cat", at: 5000, color: "#C9CED8", icon: "cat" },
+  { name: "Dog", at: 7500, color: "#FFD23F", icon: "dog" },
+  { name: "Horse", at: 10000, color: "#7FE3D6", icon: "horse" },
+  { name: "Bird", at: 15000, color: "#8FB8FF", icon: "bird" },
 ];
 const STEPS = [500, 1000, 2500];
 const P = (light, dark) => ({ light, dark });
@@ -40,7 +40,7 @@ const levelOf = n => TIERS.reduce((lv, t, i) => (n >= t.at ? i : lv), 0);
 const num = (ctx, n) => new Intl.NumberFormat(ctx.locale).format(n);
 const short = n => (n >= 1000 ? (n / 1000).toFixed(n % 1000 ? 1 : 0) + "K" : String(n));
 const toNext = (ctx, n) => { const lv = levelOf(n); return lv === TIERS.length - 1 ? "Top tier reached" : num(ctx, TIERS[lv + 1].at - n) + " to " + TIERS[lv + 1].name; };
-const tierLine = n => (levelOf(n) ? "Level " + levelOf(n) + " · " + TIERS[levelOf(n)].name : "Level 0 · Start");
+const tierLine = n => (levelOf(n) ? "Level " + levelOf(n) + " · " + TIERS[levelOf(n)].name : "Level 0 · " + TIERS[0].name);
 
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const LEFT = { maxWidth: "infinity", frameAlign: "leading" };
@@ -58,7 +58,7 @@ function xpBar(n, w, h) {
     }));
 }
 const badge = (lv, d, font, lit = lv > 0) => ZStack({ width: d, height: d },
-  Circle({ fill: lit ? TIERS[lv].color : TRACK }), t(lv, font, "bold", { color: lit ? DARK : MUTED }));
+  Circle({ fill: lit ? TIERS[lv].color : TRACK }), Icon(TIERS[lv].icon, { font, style: "fill", color: lit ? DARK : MUTED }));
 
 const stepBtn = (ctx, by, main) => Button({ action: "add", args: { by } }, t("+" + short(by), 15, "semibold", {
   color: main ? DARK : INK, maxWidth: "infinity", height: 40, background: main ? INK : null, border: main ? null : { color: { color: INK, opacity: 0.3 }, width: 1 }, clip: "capsule", label: "Add " + num(ctx, by) + " steps" }));
@@ -71,7 +71,7 @@ function ladder(ctx, n, h) {
   const lv = levelOf(n);
   return VStack({ spacing: 0 }, TIERS.slice(1).reverse().map(tier => {
     const i = TIERS.indexOf(tier), got = lv >= i, next = i === lv + 1;
-    return HStack({ spacing: 12, height: h, maxWidth: "infinity" }, badge(i, 24, 13, got),
+    return HStack({ spacing: 12, height: h, maxWidth: "infinity" }, Icon(tier.icon, { font: 17, style: "fill", color: got ? tier.color : MUTED, width: 22 }),
       t(tier.name, 15, got || next ? "semibold" : "regular", { color: got || next ? INK : MUTED, ...LEFT }),
       next ? t(num(ctx, tier.at - n) + " to go", 15, "semibold", { color: ACCENT, fixedSize: true })
         : t(num(ctx, tier.at), 15, "regular", { color: got ? GRAY : MUTED, monospacedDigit: true, fixedSize: true }),
@@ -86,7 +86,7 @@ function week(ctx) {
     const v = day <= now ? stepsOn(ctx, day) : 0, lv = levelOf(v);
     return [i ? Spacer({ minLength: 0 }) : null, VStack({ spacing: 6, width: 36 },
       ZStack({ width: 32, height: 32 }, Circle({ fill: lv ? TIERS[lv].color : TRACK }), day === now ? Circle({ stroke: INK, lineWidth: 2, width: 32, height: 32 }) : null,
-        t(lv || "", 13, "bold", { color: DARK })),
+        lv ? Icon(TIERS[lv].icon, { font: 17, style: "fill", color: DARK }) : null),
       t(sayDay(day, ctx.locale, { weekday: "narrow" }), 13, day === now ? "semibold" : "regular", { color: day === now ? INK : MUTED, label: sayDay(day, ctx.locale, { weekday: "long" }) + ", " + num(ctx, v) + " steps, " + TIERS[lv].name }))];
   }));
 }
@@ -126,7 +126,7 @@ widget = {
       return VStack(root,
         HStack({ spacing: 12, align: "top" },
           VStack({ align: "leading", spacing: 2, ...LEFT }, second(TIERS[lv].name + " · " + toNext(ctx, n), 15, { minScale: 0.85, ...LEFT }), value(28, true)),
-          ZStack({ label: tierLine(n), margin: { top: -2 } }, badge(lv, 52, 20))), gap,
+          ZStack({ label: tierLine(n), margin: { top: -2 } }, badge(lv, 52, 28))), gap,
         xpBar(n, W - 40, 10), gap,
         row([...STEPS.map((by, i) => stepBtn(ctx, by, i === 1)), undo(ctx)]));
     }
@@ -141,7 +141,7 @@ widget = {
       Spacer({ minLength: 12 }), xpBar(n, W - 40, 12), Spacer({ minLength: 12 }),
       ladder(ctx, n, big ? 36 : 30), gap,
       big ? [t("This week", 17, "semibold", { ...LEFT, padding: { bottom: 12 } }), week(ctx), Spacer({ minLength: 12 }),
-        HStack({ spacing: 8 }, t(run ? run + (run === 1 ? " day" : " days") + " at Silver+" : "Silver+ streak starts at 5K", 15, "semibold", LEFT),
+        HStack({ spacing: 8 }, t(run ? run + (run === 1 ? " day" : " days") + " at Cat or up" : "Cat streak starts at 5K", 15, "semibold", LEFT),
           second("Best " + num(ctx, best), 15, { fixedSize: true })), gap] : null,
       row([...STEPS.map((by, i) => stepBtn(ctx, by, i === 1)), undo(ctx)]));
   },
