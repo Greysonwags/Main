@@ -145,6 +145,7 @@ widget = {
           second("Best " + num(ctx, best), 15, { fixedSize: true })), gap] : null,
       row([...STEPS.map((by, i) => stepBtn(ctx, by, i === 1)), undo(ctx)]));
   },
+  // Lock Screen sizes: Circle, Rectangle and Top line, republished so the iPhone finds them.
   lockScreen: {
     circular: ctx => { const n = today(ctx), lv = levelOf(n), top = lv === TIERS.length - 1;
       return Gauge({ value: top ? 1 : n - TIERS[lv].at, max: top ? 1 : TIERS[lv + 1].at - TIERS[lv].at, valueLabel: "Lv" + lv, label: "Steps", style: "circularCapacity" }); },
