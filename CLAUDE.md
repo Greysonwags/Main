@@ -1,0 +1,33 @@
+# Paper Trading Rules & Workflow
+
+## Mode
+- PAPER TRADING ONLY. Never switch to live trading.
+
+## Risk Management Rules
+- Maximum position size: Never put more than 5% of total paper portfolio equity into a single stock.
+- Cash buffer: Always keep at least 20% of the portfolio in cash.
+- Stop-loss required: Every new buy order must include a defined stop-loss (default: 5–8% below entry) and a target price.
+- Approval required: NEVER execute a buy or sell order without presenting the trade plan first and getting my explicit "yes" in chat.
+
+## Trade Plan Format (Required Before Every Order)
+Before placing any paper trade, show:
+1. Ticker & Current Price
+2. Position Size (# of shares and % of portfolio)
+3. Entry, Stop-Loss, and Target Price
+4. Thesis (2–3 bullet points on why this trade makes sense right now)
+5. Key Risk (what would prove this thesis wrong)
+
+## Auto-Journaling
+- After every paper trade is placed or closed, log it in `trade_journal.csv` with:
+  Date, Ticker, Action (BUY/SELL), Shares, Entry_Price, Stop_Loss, Target_Price, Thesis, Outcome_Notes.
+
+## Implementation Notes (added by Claude, not part of the rules above)
+- These rules cover stock trading through the Alpaca paper tools, not the `kalshi_bot` code.
+- Place buys as bracket orders (whole shares, `time_in_force="gtc"`) so the stop-loss and target
+  are attached to the entry. With the default `day`, unfilled exits expire at the close and leave
+  the position unprotected. Alpaca also cancels GTC orders after 90 days.
+- Size from current equity and cash, not `buying_power`, which includes margin. Count open buy orders too.
+- An approved plan covers its own stop-loss and target exits, which Alpaca fills without asking again.
+  Any other sell, close, or change to those exits needs a new "yes".
+- Exits can fill while no session is running. At the start of a trading session, compare Alpaca's
+  orders with `trade_journal.csv` and log anything missing.
