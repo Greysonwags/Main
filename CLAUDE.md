@@ -32,4 +32,4 @@ Work this out before placing any paper trade, and include it in the report:
   orders with `trade_journal.csv`, then log and report anything missing.
 - After each journal update, commit and push `trade_journal.csv`; cloud containers are temporary. The repo
   is public, so never put account numbers, keys or personal details in it.
-- Update the paper trading panel on the Home Base dashboard after every trade and close.
+- Update the paper trading panel on the Main Base dashboard after every trade and close.
