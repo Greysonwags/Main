@@ -8,6 +8,7 @@
 - Cash buffer: Always keep at least 20% of the portfolio in cash.
 - Stop-loss required: Every new buy order must include a defined stop-loss (default: 5–8% below entry) and a target price.
 - No approval needed: place paper trades on your own, without waiting for a "yes" (changed Dec 21, 2026).
+- Don't ask permission for paper trading work: trades, check-in times, the journal and the Main Base trading section. Decide, do it, then report it (added Dec 22, 2026).
 - Report required: send me a report in chat after every single trade is made, and again when it closes.
 
 ## Trade Plan Format (Required Before Every Order)
