@@ -1,2 +1,3 @@
 Date,Ticker,Action,Shares,Entry_Price,Stop_Loss,Target_Price,Thesis,Outcome_Notes
 2026-12-21,V,BUY,11,433.00,407.00,472.00,Outperformed SPY over 63 sessions; above its 20/50/200-day averages with low volatility; double-digit revenue and earnings growth reported last quarter,Limit order accepted after hours; waiting to fill (Entry_Price is the limit)
+2026-12-22,DIS,BUY,37,132.18,123.20,148.00,Up about 27% over 63 sessions with the best risk-adjusted trend of 88 large caps screened; rebounding from a mid-December dip to 123.59; last quarter beat estimates with double-digit FY27 earnings growth guided,Filled at 132.18; stop-loss and target active
