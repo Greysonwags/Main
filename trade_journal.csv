@@ -1,1 +1,2 @@
 Date,Ticker,Action,Shares,Entry_Price,Stop_Loss,Target_Price,Thesis,Outcome_Notes
+2026-12-21,V,BUY,11,433.00,407.00,472.00,Outperformed SPY over 63 sessions; above its 20/50/200-day averages with low volatility; double-digit revenue and earnings growth reported last quarter,Limit order accepted after hours; waiting to fill (Entry_Price is the limit)

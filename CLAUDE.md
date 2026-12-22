@@ -7,10 +7,11 @@
 - Maximum position size: Never put more than 5% of total paper portfolio equity into a single stock.
 - Cash buffer: Always keep at least 20% of the portfolio in cash.
 - Stop-loss required: Every new buy order must include a defined stop-loss (default: 5–8% below entry) and a target price.
-- Approval required: NEVER execute a buy or sell order without presenting the trade plan first and getting my explicit "yes" in chat.
+- No approval needed: place paper trades on your own, without waiting for a "yes" (changed Dec 21, 2026).
+- Report required: send me a report in chat after every single trade is made, and again when it closes.
 
 ## Trade Plan Format (Required Before Every Order)
-Before placing any paper trade, show:
+Work this out before placing any paper trade, and include it in the report:
 1. Ticker & Current Price
 2. Position Size (# of shares and % of portfolio)
 3. Entry, Stop-Loss, and Target Price
@@ -27,9 +28,8 @@ Before placing any paper trade, show:
   are attached to the entry. With the default `day`, unfilled exits expire at the close and leave
   the position unprotected. Alpaca also cancels GTC orders after 90 days.
 - Size from current equity and cash, not `buying_power`, which includes margin. Count open buy orders too.
-- An approved plan covers its own stop-loss and target exits, which Alpaca fills without asking again.
-  Any other sell, close, or change to those exits needs a new "yes".
 - Exits can fill while no session is running. At the start of a trading session, compare Alpaca's
-  orders with `trade_journal.csv` and log anything missing.
+  orders with `trade_journal.csv`, then log and report anything missing.
 - After each journal update, commit and push `trade_journal.csv`; cloud containers are temporary. The repo
   is public, so never put account numbers, keys or personal details in it.
+- Update the paper trading panel on the Home Base dashboard after every trade and close.
