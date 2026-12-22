@@ -31,3 +31,5 @@ Before placing any paper trade, show:
   Any other sell, close, or change to those exits needs a new "yes".
 - Exits can fill while no session is running. At the start of a trading session, compare Alpaca's
   orders with `trade_journal.csv` and log anything missing.
+- After each journal update, commit and push `trade_journal.csv`; cloud containers are temporary. The repo
+  is public, so never put account numbers, keys or personal details in it.

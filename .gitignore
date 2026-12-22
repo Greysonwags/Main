@@ -5,4 +5,3 @@ __pycache__/
 .env
 trades.jsonl
 arbs.jsonl
-trade_journal.csv
