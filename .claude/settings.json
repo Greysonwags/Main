@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Alpaca_Paper_Trading__place_stock_order"
+    ]
+  }
+}
