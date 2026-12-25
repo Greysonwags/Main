@@ -3,6 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { interpretRule } from '../../lib/rules';
 import { useStore } from '../../state/store';
 import { useToast } from '../../state/toasts';
+import { useWriter } from '../../state/writer';
 import type { VoiceRule } from '../../types';
 import { Button, cx, Toggle } from '../ui/primitives';
 import { Panel } from './BrandVoiceView';
@@ -12,6 +13,7 @@ const IDEAS = ['Never admit fault publicly', 'Keep replies under 60 words', 'No 
 export function RulesEditor() {
   const { workspace, profile, dispatch } = useStore();
   const notify = useToast();
+  const { live } = useWriter();
   const [text, setText] = useState('');
   const { rules } = workspace.settings;
   const save = (next: VoiceRule[]) => dispatch({ type: 'rules', rules: next });
@@ -31,14 +33,14 @@ export function RulesEditor() {
   const privacyOff = profile.vertical === 'clinic' && !rules.some((r) => r.enabled && interpretRule(r.text)?.key === 'privacySafe');
 
   return (
-    <Panel title="Voice rules" intro="Every draft follows these, and every reply is checked against them before it posts.">
+    <Panel title="Voice rules" intro="Drafts follow these, and replies are checked against them before they post.">
       <ul className="divide-y divide-line border-y border-line">
         {rules.map((rule) => (
           <li key={rule.id} className="flex items-center gap-3 py-2.5">
             <Toggle checked={rule.enabled} label={rule.text} onChange={(enabled) => save(rules.map((r) => (r.id === rule.id ? { ...r, enabled } : r)))} />
             <div className="min-w-0 flex-1">
               <p className={cx('break-words', !rule.enabled && 'text-mute')}>{rule.text}</p>
-              {!interpretRule(rule.text) && <p className="text-[13px] text-wait">Saved, but the demo writer can't apply it. Live AI drafting will.</p>}
+              {!interpretRule(rule.text) && <p className="text-[13px] text-wait">{live ? "Claude follows this, but it can't be checked automatically. Read the draft." : "Templates can't apply this rule. Claude can."}</p>}
             </div>
             <Button variant="quiet" className="px-2" aria-label={`Delete rule: ${rule.text}`} onClick={() => save(rules.filter((r) => r.id !== rule.id))}>
               <Trash2 size={15} />

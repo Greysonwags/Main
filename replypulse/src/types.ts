@@ -46,6 +46,8 @@ export interface Review {
   status: ReviewStatus;
   flagReason?: string;
   reply?: PostedReply;
+  /** Typed in by the owner rather than pulled from a platform. */
+  pasted?: boolean;
   /** Waiting for auto-pilot to post its reply. */
   autoQueued?: boolean;
   context: ReviewContext;
@@ -82,7 +84,11 @@ export interface LeadState {
   note: string;
 }
 
+export type DraftSource = 'claude' | 'template';
+
 export interface Draft {
+  /** Missing when the owner wrote it from scratch. */
+  source?: DraftSource;
   text: string;
   tone: Tone;
   variant: number;
@@ -102,6 +108,8 @@ export interface AppState {
   version: 1;
   activeBusinessId: BusinessId;
   savedAt: number;
+  /** The owner switched Claude off for this demo. */
+  preferTemplates?: boolean;
   workspaces: Record<BusinessId, Workspace>;
 }
 

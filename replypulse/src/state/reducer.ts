@@ -11,6 +11,9 @@ export type Action =
   | { type: 'flag'; reviewId: string; reason: string }
   | { type: 'unflag'; reviewId: string }
   | { type: 'arrive'; kind: 'positive' | 'negative'; at: number }
+  | { type: 'add'; businessId: BusinessId; review: Review }
+  | { type: 'remove'; reviewId: string }
+  | { type: 'preferTemplates'; on: boolean }
   | { type: 'queueFiveStar' }
   | { type: 'unqueue'; businessId: BusinessId; reviewId: string }
   | { type: 'settings'; patch: Partial<BusinessSettings> }
@@ -101,6 +104,19 @@ export function reducer(state: AppState, action: Action): AppState {
         };
       });
 
+    case 'add':
+      return editWorkspace(state, action.businessId, (ws) => ({ ...ws, reviews: [action.review, ...ws.reviews] }));
+
+    case 'remove':
+      return editWorkspace(state, active, (ws) => {
+        const { [action.reviewId]: _draft, ...drafts } = ws.drafts;
+        const { [action.reviewId]: _lead, ...leads } = ws.leads;
+        return { ...ws, drafts, leads, reviews: ws.reviews.filter((r) => r.id !== action.reviewId) };
+      });
+
+    case 'preferTemplates':
+      return { ...state, preferTemplates: action.on };
+
     case 'queueFiveStar':
       return editWorkspace(state, active, (ws) => ({
         ...ws,
@@ -128,6 +144,6 @@ export function reducer(state: AppState, action: Action): AppState {
       return editWorkspace(state, active, () => seedWorkspace(getProfile(active), action.at));
 
     case 'resetAll':
-      return { ...seedState(action.at), activeBusinessId: active };
+      return { ...seedState(action.at), activeBusinessId: active, preferTemplates: state.preferTemplates };
   }
 }

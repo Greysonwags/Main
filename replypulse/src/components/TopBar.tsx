@@ -3,8 +3,9 @@ import { BUSINESSES } from '../data/businesses';
 import { plural } from '../lib/format';
 import { useStore } from '../state/store';
 import { useToast } from '../state/toasts';
+import { useWriter } from '../state/writer';
 import type { BusinessId, Workspace } from '../types';
-import { cx, Popover } from './ui/primitives';
+import { cx, Popover, Toggle } from './ui/primitives';
 
 export type View = 'inbox' | 'leads' | 'brand-voice';
 
@@ -74,6 +75,7 @@ function BusinessSwitcher() {
 
 function DemoMenu() {
   const { workspace, profile, dispatch } = useStore();
+  const writer = useWriter();
   const notify = useToast();
   const left = {
     positive: profile.incoming.positive.length - workspace.arrived.positive,
@@ -105,7 +107,16 @@ function DemoMenu() {
         };
         return (
           <>
-            <p className="px-2 pt-1 pb-2 text-[13px] text-mute">Everything here is sample data. Nothing is sent to Google, Yelp or Facebook.</p>
+            <p className="px-2 pt-1 pb-2 text-[13px] text-mute">Nothing is posted to Google, Yelp or Facebook.</p>
+            <div className="mb-1.5 flex items-start gap-3 rounded-md bg-wash p-2.5">
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">Write drafts with Claude</p>
+                <p className="text-[13px] text-body">
+                  {writer.checking ? 'Connecting' : !writer.available ? writer.reason : writer.live ? 'Reviews you draft for are sent to Claude.' : 'Off. Drafts come from templates.'}
+                </p>
+              </div>
+              {writer.available && <Toggle checked={writer.live} label="Write drafts with Claude" onChange={(on) => dispatch({ type: 'preferTemplates', on: !on })} />}
+            </div>
             <button data-item className={item} disabled={!left.positive} onClick={run(() => arrive('positive'))}>
               <Sparkles size={16} className="mt-0.5 text-gold" />
               <span>
@@ -152,9 +163,10 @@ function DemoMenu() {
 
 export function TopBar({ view }: { view: View }) {
   const { metrics, saved } = useStore();
+  const { live, checking } = useWriter();
   return (
     <header className="shrink-0 border-b border-line bg-panel">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 sm:px-5">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2 px-4 py-2 sm:gap-x-4 sm:px-5">
         <a href="#inbox" className="flex items-center gap-2 text-[16px] font-semibold tracking-tight" aria-label="ReplyPulse, go to inbox">
           <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
             <path d="M6 1h14a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5h-6l-5 5v-5H6a5 5 0 0 1-5-5V6a5 5 0 0 1 5-5Z" fill="var(--color-accent)" />
@@ -165,7 +177,7 @@ export function TopBar({ view }: { view: View }) {
         <BusinessSwitcher />
         <div className="ml-auto flex items-center gap-2 lg:order-3">
           {!saved && <span className="text-[13px] text-wait max-md:hidden">Changes can't be saved in this browser</span>}
-          <span className="text-[13px] text-mute max-sm:sr-only">Sample data</span>
+          <span className="text-[13px] text-mute max-sm:sr-only">{checking ? 'Connecting to Claude' : live ? 'Claude is on' : 'Template drafts'}</span>
           <DemoMenu />
         </div>
         <nav aria-label="Main" className="flex gap-1 max-lg:-mx-1 max-lg:w-full lg:order-2">

@@ -1,11 +1,12 @@
-import { useState, type ReactNode } from 'react';
-import { Check, CircleAlert } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Check, CircleAlert, Loader, Sparkles } from 'lucide-react';
 import { TONES } from '../../data/businesses';
 import { buildReply } from '../../lib/replyEngine';
 import { checkDraft } from '../../lib/rules';
 import { useStore } from '../../state/store';
+import { useWriter } from '../../state/writer';
 import type { BusinessSettings, Rating } from '../../types';
-import { cx, Field, Segmented, Stars } from '../ui/primitives';
+import { Button, cx, Field, Segmented, Stars } from '../ui/primitives';
 import { AutoPilotCard } from './AutoPilotCard';
 import { RulesEditor } from './RulesEditor';
 
@@ -73,10 +74,39 @@ function LivePreview() {
   const [rating, setRating] = useState<'1' | '3' | '5'>('1');
   const { settings } = workspace;
   const review = profile.reviews.find((r) => String(r.rating) === rating && !r.context.mistaken)!;
-  const text = buildReply({ review, settings, tone: settings.defaultTone, variant: 0 });
+  const { live, draft } = useWriter();
+  /** What Claude's version was written for. Any change to it brings the template back. */
+  const key = JSON.stringify([rating, settings]);
+  const [written, setWritten] = useState({ key: '', text: '' });
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+  const request = useRef<AbortController>(null);
+  const fromClaude = live && written.key === key;
+  const text = fromClaude ? written.text : buildReply({ review, settings, tone: settings.defaultTone, variant: 0 });
+
+  useEffect(() => {
+    setProblem('');
+    return () => request.current?.abort();
+  }, [key]);
+
+  const askClaude = async () => {
+    const controller = new AbortController();
+    request.current = controller;
+    setBusy(true);
+    setProblem('');
+    try {
+      const full = { ...review, createdAt: 0, status: 'needs_reply' as const, reply: undefined };
+      const answer = await draft({ review: full, settings, category: profile.category, tone: settings.defaultTone, variant: 0 }, { signal: controller.signal });
+      if (!controller.signal.aborted) setWritten({ key, text: answer.text });
+    } catch (error) {
+      if (!controller.signal.aborted) setProblem((error as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
   const checks = checkDraft(text, review, settings);
   return (
-    <Panel title="Live preview" intro="Updates as you change anything on this page.">
+    <Panel title="Live preview" intro={live ? 'A template that updates as you type. Ask Claude for the real thing.' : 'Updates as you change anything on this page.'}>
       <Segmented
         label="Sample review"
         value={rating}
@@ -94,6 +124,20 @@ function LivePreview() {
         </p>
         <p className="mt-1 line-clamp-3 text-body">{review.text}</p>
       </div>
+      {live && (
+        <div className="mt-3 flex min-h-9 items-center justify-between gap-2">
+          <span className="text-[13px] text-body">{fromClaude ? 'Written by Claude' : 'Template'}</span>
+          <Button disabled={busy} onClick={askClaude}>
+            {busy ? <Loader size={15} className="animate-spin" /> : <Sparkles size={15} />}
+            {busy ? 'Claude is writing' : fromClaude ? 'Write another' : 'Write it with Claude'}
+          </Button>
+        </div>
+      )}
+      {problem && (
+        <p role="alert" className="mt-2 text-urgent">
+          {problem}
+        </p>
+      )}
       <p className="mt-3 rounded-md border border-line p-3.5 text-[15px] leading-relaxed whitespace-pre-line">{text}</p>
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
         {checks.map((c) => (

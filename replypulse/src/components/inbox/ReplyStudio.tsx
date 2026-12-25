@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Bot, Check, CircleAlert, Copy, Flag, FlagOff, Loader, PencilLine, RefreshCw, Send, Sparkles } from 'lucide-react';
+import { ArrowRight, Bot, Check, CircleAlert, Copy, Flag, FlagOff, Loader, PencilLine, RefreshCw, Send, Sparkles, Trash2 } from 'lucide-react';
 import { platformLabel, TONES, toneLabel } from '../../data/businesses';
 import { dateTime, duration, plural } from '../../lib/format';
 import { checkDraft, countWords } from '../../lib/rules';
 import { findMentions, tagFor } from '../../lib/tagging';
-import { draftReply } from '../../services/replies';
+import type { DraftError } from '../../services/replies';
 import { publishReply } from '../../services/reviews';
 import { useStore } from '../../state/store';
 import { useToast } from '../../state/toasts';
+import { useWriter } from '../../state/writer';
 import type { Review, Tone } from '../../types';
 import { Button, cx, PlatformMark, Segmented, Stars } from '../ui/primitives';
 import { StatusBadge, TagBadge } from './ReviewRow';
@@ -37,6 +38,7 @@ function ReviewText({ review }: { review: Review }) {
 export function ReplyStudio({ review, onNext }: { review: Review; onNext?: () => void }) {
   const { profile, workspace, dispatch } = useStore();
   const notify = useToast();
+  const writer = useWriter();
   const { settings } = workspace;
   const draft = workspace.drafts[review.id];
   const [tone, setTone] = useState<Tone>(draft?.tone ?? settings.defaultTone);
@@ -44,6 +46,10 @@ export function ReplyStudio({ review, onNext }: { review: Review; onNext?: () =>
   const [flagging, setFlagging] = useState(false);
   /** How much of a fresh draft is on screen while it types itself out. */
   const [shown, setShown] = useState<number | null>(null);
+  /** What Claude has written so far, and what it is doing. */
+  const [progress, setProgress] = useState({ text: '', note: '' });
+  const [problem, setProblem] = useState('');
+  const request = useRef<AbortController>(null);
   const alive = useRef(true);
   const editor = useRef<HTMLTextAreaElement>(null);
 
@@ -51,6 +57,7 @@ export function ReplyStudio({ review, onNext }: { review: Review; onNext?: () =>
     alive.current = true;
     return () => {
       alive.current = false;
+      request.current?.abort();
     };
   }, []);
 
@@ -73,17 +80,34 @@ export function ReplyStudio({ review, onNext }: { review: Review; onNext?: () =>
     el.style.height = `${Math.max(200, el.scrollHeight + 2)}px`;
   }, [text, shown, busy, review.status]);
 
-  const write = async (nextTone: Tone) => {
+  const write = async (nextTone: Tone, useTemplate = false) => {
     if (busy) return;
     const variant = draft ? draft.variant + 1 : 0;
+    const withClaude = writer.live && !useTemplate;
+    const controller = new AbortController();
+    request.current = controller;
+    let streamed = false;
     setBusy('drafting');
+    setProblem('');
+    setProgress({ text: '', note: withClaude ? 'Claude is reading the review' : `Writing a ${toneLabel(nextTone).toLowerCase()} reply` });
     try {
-      const fresh = await draftReply({ review, settings, tone: nextTone, variant });
-      if (!alive.current) return;
-      dispatch({ type: 'draft', reviewId: review.id, draft: { text: fresh, tone: nextTone, variant, edited: false } });
-      if (!reducedMotion()) setShown(0);
-    } catch {
-      if (alive.current) notify('Could not write a draft. Please try again.', { kind: 'problem' });
+      const fresh = await writer.draft(
+        { review, settings, category: profile.category, tone: nextTone, variant, previous: draft?.text },
+        {
+          useTemplate,
+          signal: controller.signal,
+          onText: (soFar) => {
+            streamed = true;
+            setProgress((p) => ({ ...p, text: soFar }));
+          },
+          onFixing: (failed) => setProgress((p) => ({ ...p, note: `Rewriting to meet: ${failed.join(', ')}` })),
+        },
+      );
+      if (!alive.current || controller.signal.aborted) return;
+      dispatch({ type: 'draft', reviewId: review.id, draft: { text: fresh.text, source: fresh.source, tone: nextTone, variant, edited: false } });
+      if (!streamed && !reducedMotion()) setShown(0);
+    } catch (error) {
+      if (alive.current && !(error as DraftError).cancelled) setProblem((error as DraftError).message);
     } finally {
       if (alive.current) setBusy(null);
     }
@@ -96,7 +120,7 @@ export function ReplyStudio({ review, onNext }: { review: Review; onNext?: () =>
   };
 
   const edit = (value: string) =>
-    dispatch({ type: 'draft', reviewId: review.id, draft: { text: value, tone: draft?.tone ?? tone, variant: draft?.variant ?? 0, edited: value.trim() !== '' } });
+    dispatch({ type: 'draft', reviewId: review.id, draft: { text: value, source: draft?.source, tone: draft?.tone ?? tone, variant: draft?.variant ?? 0, edited: value.trim() !== '' } });
 
   const post = async () => {
     if (busy || shown !== null || !text.trim()) return;
@@ -113,6 +137,11 @@ export function ReplyStudio({ review, onNext }: { review: Review; onNext?: () =>
     } finally {
       if (alive.current) setBusy(null);
     }
+  };
+
+  const remove = () => {
+    dispatch({ type: 'remove', reviewId: review.id });
+    notify(`Removed the review from ${review.author}`, { action: { label: 'Undo', run: () => dispatch({ type: 'add', businessId: profile.id, review }) } });
   };
 
   const copy = async (value: string, what: string) => {
@@ -139,6 +168,11 @@ export function ReplyStudio({ review, onNext }: { review: Review; onNext?: () =>
               {platformLabel(review.platform)}, {dateTime(review.createdAt)}
             </p>
           </div>
+          {review.pasted && (
+            <Button variant="quiet" onClick={remove}>
+              <Trash2 size={15} /> Remove
+            </Button>
+          )}
           {review.status === 'flagged' ? (
             <Button variant="quiet" onClick={() => dispatch({ type: 'unflag', reviewId: review.id })}>
               <FlagOff size={15} /> Remove flag
@@ -210,8 +244,25 @@ export function ReplyStudio({ review, onNext }: { review: Review; onNext?: () =>
         </section>
       ) : (
         <section className="mt-4 rounded-lg border border-line bg-panel p-4 shadow-lift sm:p-5">
-          <h3 className="mb-2.5 text-[15px] font-semibold">Write a reply</h3>
+          <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-3">
+            <h3 className="text-[15px] font-semibold">Write a reply</h3>
+            {draft?.source && busy !== 'drafting' && (
+              <span className="text-[13px] text-body">
+                {draft.source === 'claude' ? 'Written by Claude' : 'Written from a template'}
+                {draft.edited && ', edited by you'}
+              </span>
+            )}
+          </div>
           <Segmented label="Tone" value={tone} onChange={changeTone} options={TONES} className="grid-cols-2" />
+
+          {problem && !busy && (
+            <div role="alert" className="mt-3 flex flex-wrap items-center gap-2 rounded-md bg-urgent-wash p-3 text-urgent">
+              <CircleAlert size={16} className="shrink-0" />
+              <span className="min-w-48 flex-1">{problem}</span>
+              {writer.live && <Button onClick={() => write(tone)}>Try again</Button>}
+              <Button onClick={() => write(tone, true)}>Use a template</Button>
+            </div>
+          )}
 
           {!draft && !busy ? (
             <div className="mt-3 rounded-lg border border-dashed border-edge px-5 py-7 text-center">
@@ -219,7 +270,8 @@ export function ReplyStudio({ review, onNext }: { review: Review; onNext?: () =>
                 <Sparkles size={17} /> Draft reply
               </Button>
               <p className="mt-2.5 text-body">
-                Uses {review.author}'s own words and {plural(settings.rules.filter((r) => r.enabled).length, 'voice rule')}.{' '}
+                {writer.checking ? 'Connecting to Claude.' : writer.live ? 'Claude reads the review and follows' : 'Written from a template using'}{' '}
+                {!writer.checking && `${plural(settings.rules.filter((r) => r.enabled).length, 'voice rule')}.`}{' '}
                 <button type="button" className="rounded font-medium text-accent underline underline-offset-2" onClick={() => edit(' ')}>
                   Write it yourself
                 </button>
@@ -228,9 +280,17 @@ export function ReplyStudio({ review, onNext }: { review: Review; onNext?: () =>
           ) : (
             <>
               {busy === 'drafting' ? (
-                <div role="status" className="mt-3 grid h-50 place-content-center justify-items-center gap-2 rounded-lg border border-line bg-wash text-body">
-                  <Loader size={18} className="animate-spin" />
-                  Writing a {toneLabel(tone).toLowerCase()} reply
+                <div className="mt-3 flex min-h-50 flex-col rounded-lg border border-line bg-wash p-3.5">
+                  <div className="flex items-center gap-2 text-body">
+                    <Loader size={16} className="shrink-0 animate-spin" />
+                    <span role="status" className="flex-1">
+                      {progress.note}
+                    </span>
+                    <Button className="min-h-8 px-2.5" onClick={() => request.current?.abort()}>
+                      Stop
+                    </Button>
+                  </div>
+                  {progress.text && <p className="mt-3 text-[15px] leading-relaxed whitespace-pre-line">{progress.text}</p>}
                 </div>
               ) : (
                 <textarea

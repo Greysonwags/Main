@@ -3,7 +3,7 @@ import type { BusinessSettings, Review, VoiceRule } from '../types';
 /**
  * Turns plain-English voice rules into switches the demo reply engine and the
  * pre-post check both understand. A rule that matches nothing here is still
- * saved; it takes effect once live Claude drafting is connected.
+ * sent to Claude, but neither the templates nor the check can apply it.
  */
 export interface RuleEffects {
   phoneOnNegative: boolean;
