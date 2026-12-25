@@ -72,3 +72,22 @@ drops the balance below $10, and skips markets you already hold.
 ## Tests
 
 `python -m pytest`
+
+# Swing trading bot
+
+`swing_bot/` is a separate, riskier bot for stocks on an **Alpaca paper account**
+(fake money). It buys the strongest volatile stocks and holds them for days to weeks,
+risking about 2% of its money per trade. See [`swing_bot/RULES.md`](swing_bot/RULES.md)
+for the strategy, the daily routine and the backtest results, including that it has
+**not** beaten simply holding SPY since 2022.
+
+```sh
+python -m swing_bot symbols --asof 2026-12-24    # which prices to download
+python -m swing_bot plan --asof 2026-12-24 --bars ... --orders ... --positions ... --account ...
+python -m swing_bot backtest --bars ... --start 2022-01-03 --end 2026-12-24 --risk 2
+```
+
+The code only decides; it can't place orders itself. Claude places the orders the plan
+lists, using the Alpaca paper-trading connector. The stocks it may buy are in
+`swing_bot/universe.txt`, and its settings are in `strategy.py` and `risk.py`.
+Downloaded prices and account data go in `swing_data/`, which is kept out of git.
