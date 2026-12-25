@@ -1,0 +1,238 @@
+import type { BusinessProfile } from '../types';
+
+/** Fictional business and reviews, for demo use only. */
+export const apexRoofing: BusinessProfile = {
+  id: 'apex',
+  vertical: 'contractor',
+  category: 'Contractor',
+  staff: ['Carlos', 'Denise', 'Mike', 'Ray'],
+  services: ['roof replacement', 'gutters', 'gutter guards', 'siding', 'flashing', 'inspection', 'insurance claim'],
+  previousPeriod: { rating: 3.1, responseHours: 46 },
+  leadActions: {
+    recovery: [
+      { id: 'reply', label: 'Post a public reply' },
+      { id: 'call', label: 'Owner calls the customer' },
+      { id: 'fix', label: 'Schedule a site visit' },
+      { id: 'confirm', label: 'Confirm the job is right' },
+    ],
+    referral: [
+      { id: 'reply', label: 'Post a thank-you reply' },
+      { id: 'thanks', label: 'Send a handwritten thank-you' },
+      { id: 'referral', label: 'Ask who else needs roof work' },
+      { id: 'repeat', label: 'Offer a yearly roof check' },
+    ],
+  },
+  settings: {
+    businessName: 'Apex Roofing & Siding',
+    ownerName: 'Mike Brennan',
+    ownerTitle: 'Owner',
+    phone: '(614) 555-0148',
+    email: 'mike@apexroofing.example',
+    defaultTone: 'direct',
+    rules: [
+      { id: 'phone', text: 'Always include a phone number for 1–2 star reviews', enabled: true },
+      { id: 'refund', text: 'Never offer refunds publicly', enabled: true },
+      { id: 'local', text: 'Always thank them for supporting a local business', enabled: true },
+      { id: 'warranty', text: 'Always say "Our workmanship is backed by a written warranty."', enabled: false },
+    ],
+    autoReplyFiveStar: false,
+    customerValue: 9000,
+    winBackRate: 25,
+    referralRate: 10,
+  },
+  reviews: [
+    {
+      id: 'apex-1',
+      author: 'Brian K.',
+      platform: 'google',
+      rating: 1,
+      hoursAgo: 3,
+      text: "The roof itself looks fine but the cleanup was a joke. I pulled eleven nails out of my driveway and still got a flat on my wife's car the next morning. Called the office twice, left two messages, nobody has called me back. For what we paid I expected a lot better.",
+      context: {
+        issue: 'the nails left in your driveway, the flat tire, and the two calls nobody returned',
+        standard: 'Every job is supposed to end with a magnetic sweep of the driveway and yard, and every message is supposed to get a call back the same day.',
+        nextStep: 'send a crew back to sweep the whole property again and talk through the tire with you',
+      },
+    },
+    {
+      id: 'apex-2',
+      author: 'Linda H.',
+      platform: 'google',
+      rating: 5,
+      hoursAgo: 5,
+      text: 'After the hail storm we had four companies come out. Carlos was the only one who actually got on the roof and showed us photos of the damage. Denise in the office handled the back and forth on our insurance claim, which I was dreading. Roof replacement was done in two days and you would never know they were here.',
+      context: {
+        praise: [
+          'Carlos got up on the roof and showed you the hail damage in photos',
+          'Denise took the insurance back-and-forth off your plate',
+        ],
+        credit: 'Carlos and Denise',
+      },
+    },
+    {
+      id: 'apex-3',
+      author: 'Sandra M.',
+      platform: 'yelp',
+      rating: 2,
+      hoursAgo: 9,
+      text: 'Was told the siding job would take two days. It took six. I understand weather happens but nobody told me anything, I just sat at home waiting for a crew that did not show up on Wednesday or Thursday. Work is decent. Communication is terrible.',
+      context: {
+        issue: 'a two-day siding job turning into six, with no word from us on the days the crew did not come',
+        standard: 'When weather moves a schedule, you should hear it from us before 8 that morning, not find out by waiting at home.',
+        nextStep: 'walk through what happened that week and make sure everything on your punch list is finished',
+      },
+    },
+    {
+      id: 'apex-4',
+      author: 'Priya N.',
+      platform: 'google',
+      rating: 3,
+      hoursAgo: 14,
+      text: 'New siding looks great and the color match is spot on. Two complaints: the crew started hammering at 6:45am with no warning, and there were offcuts left behind the garage that I had to bag up myself.',
+      context: {
+        praise: ['the new siding and the color match came out the way you wanted'],
+        issue: 'the 6:45 start with no warning and the offcuts left behind your garage',
+        standard: 'Start times should be agreed with you the day before, and the crew should leave nothing behind for you to bag.',
+        nextStep: 'have someone stop by to check that nothing else was left behind',
+      },
+    },
+    {
+      id: 'apex-5',
+      author: 'Marcus T.',
+      platform: 'facebook',
+      rating: 5,
+      hoursAgo: 19,
+      text: 'Ray and his guys put up new gutters and gutter guards in one morning. First big rain came two days later and the basement stayed bone dry for the first time in years. Fair price too.',
+      context: {
+        praise: [
+          'your basement stayed dry through the first big rain',
+          'Ray and the guys had the gutters and guards up in one morning',
+        ],
+        credit: 'Ray and his crew',
+      },
+    },
+    {
+      id: 'apex-6',
+      author: 'Kevin D.',
+      platform: 'facebook',
+      rating: 1,
+      hoursAgo: 118,
+      text: 'Paid for a flashing repair around the chimney and it leaked again in the very next storm. Water stain on my bedroom ceiling is bigger than before.',
+      reply: {
+        text: "Kevin, I'm sorry. A repair that leaks in the next storm is not a repair. I'd like to come out myself, find where the water is getting in, and look at that ceiling with you. Please call me directly at (614) 555-0148.\n\nMike Brennan\nOwner, Apex Roofing & Siding",
+        afterHours: 38,
+      },
+      context: {
+        issue: 'the chimney flashing leaking again in the very next storm',
+        standard: 'A flashing repair should hold through any storm, and if it does not, we should be back out right away.',
+        nextStep: 'come out myself, find where the water is getting in, and look at that ceiling with you',
+      },
+    },
+    {
+      id: 'apex-7',
+      author: 'Joanne P.',
+      platform: 'yelp',
+      rating: 5,
+      hoursAgo: 190,
+      text: "Mike came out for an inspection and told us we did not need a new roof yet, just a few shingles. He could have easily sold us a whole roof. That's who we're calling when the time comes.",
+      reply: {
+        text: "Joanne, thank you. If a roof has good years left, we'd rather tell you so. Keep an eye on the north side after winter, and call us any time.\n\nMike Brennan\nOwner, Apex Roofing & Siding",
+        afterHours: 27,
+      },
+      context: {
+        praise: ['a straight answer on the inspection mattered to you', 'you would call us again when the time comes'],
+        credit: 'the whole crew',
+      },
+    },
+    {
+      id: 'apex-8',
+      author: 'Derek W.',
+      platform: 'google',
+      rating: 4,
+      hoursAgo: 262,
+      text: 'Good work, good crew, price came in right at the quote. Lost one star because it took a week and a half to get on the schedule.',
+      reply: {
+        text: "Thanks, Derek. Glad the final price matched the quote. Fair point on the wait. Storm season backs us up, and we're adding a second crew to bring that down.\n\nMike Brennan\nOwner, Apex Roofing & Siding",
+        afterHours: 33,
+      },
+      context: {
+        praise: ['the final price matched the quote'],
+        issue: 'the week and a half it took to get on the schedule',
+        credit: 'the crew',
+      },
+    },
+    {
+      id: 'apex-9',
+      author: 'T. Rowland',
+      platform: 'yelp',
+      rating: 1,
+      hoursAgo: 70,
+      text: 'Worst pool installation company ever. They cracked our liner and refuse to answer the phone. Avoid.',
+      status: 'flagged',
+      flagReason: 'Wrong business: Apex does not install pools',
+      context: {
+        mistaken: 'We only do roofing and siding, so I believe this review was meant for a different company.',
+      },
+    },
+  ],
+  incoming: {
+    positive: [
+      {
+        id: 'apex-in-p1',
+        author: 'Angela R.',
+        platform: 'google',
+        rating: 5,
+        hoursAgo: 0,
+        text: 'Carlos and his crew replaced our whole roof on Tuesday and had the yard spotless by dinner. My garden beds were not touched. Already gave their number to my neighbor.',
+        context: {
+          praise: ['Carlos and the crew left the yard spotless and the garden beds untouched', 'you passed our number on to your neighbor'],
+          credit: 'Carlos and the crew',
+        },
+      },
+      {
+        id: 'apex-in-p2',
+        author: 'Steve B.',
+        platform: 'facebook',
+        rating: 5,
+        hoursAgo: 0,
+        text: 'Denise got us on the schedule for new gutters within the week and called the night before to confirm. Easy from start to finish.',
+        context: {
+          praise: ['Denise got you scheduled within the week and called the night before', 'the whole job was easy from start to finish'],
+          credit: 'Denise',
+        },
+      },
+    ],
+    negative: [
+      {
+        id: 'apex-in-n1',
+        author: 'Rachel O.',
+        platform: 'google',
+        rating: 1,
+        hoursAgo: 0,
+        text: 'Took half a day off work for a scheduled estimate. Nobody came, nobody called. When I finally got through I was told I was "not on the list."',
+        context: {
+          issue: 'the missed estimate and the half day of work it cost you',
+          standard: 'If you are on our calendar, someone should be at your door on time, or on the phone before you have to wonder.',
+          nextStep: 'come out for that estimate myself, at a time that does not cost you another day of work',
+        },
+      },
+      {
+        id: 'apex-in-n2',
+        author: 'Glenn F.',
+        platform: 'yelp',
+        rating: 2,
+        hoursAgo: 0,
+        text: 'Gutters are up but one section is already sagging after three weeks. Sent photos to the office and have not heard back.',
+        context: {
+          issue: 'a gutter section sagging after three weeks and photos that went unanswered',
+          standard: 'New gutters should sit straight for years, and photos you send us should get an answer the same day.',
+          nextStep: 'get someone out to rehang that section and check the rest of the run',
+        },
+      },
+    ],
+  },
+  leads: {
+    'apex-6': { stage: 'in_progress', done: { reply: true, call: true }, note: 'Site visit pencilled in for Thursday morning' },
+    'apex-7': { stage: 'won', done: { reply: true, thanks: true, referral: true, repeat: true }, note: 'Referred her sister, full roof replacement' },
+  },
+};

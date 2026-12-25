@@ -1,0 +1,122 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Geist';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');
+}
+
+@theme {
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-ink: #14161a;
+  --color-body: #3c4149;
+  --color-mute: #646a74;
+  --color-line: #e3e5e8;
+  --color-edge: #cfd2d8;
+  --color-wash: #f6f7f8;
+  --color-panel: #ffffff;
+
+  --color-accent: #1d4fd7;
+  --color-accent-wash: #edf2fe;
+
+  /* Status colors. Always shown with an icon or a word, never alone. */
+  --color-urgent: #b42318;
+  --color-urgent-wash: #fdf0ee;
+  --color-wait: #8a4b00;
+  --color-wait-wash: #fdf4e3;
+  --color-good: #146c43;
+  --color-good-wash: #eaf6ef;
+  --color-gold: #6f5300;
+  --color-gold-wash: #fbf3d0;
+  --color-star: #e0a100;
+
+  --shadow-lift: 0 1px 2px rgb(20 22 26 / 0.06);
+  --shadow-float: 0 12px 32px -8px rgb(20 22 26 / 0.2), 0 2px 6px rgb(20 22 26 / 0.06);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--color-wash);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: #cddbfb;
+  }
+}
+
+@utility field {
+  width: 100%;
+  border: 1px solid var(--color-edge);
+  border-radius: 6px;
+  background: var(--color-panel);
+  padding: 7px 10px;
+  color: var(--color-ink);
+  &::placeholder {
+    color: var(--color-mute);
+  }
+  &:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -1px;
+    border-color: transparent;
+  }
+}
+
+/* iOS zooms the page when a focused field is under 16px. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@utility animate-rise {
+  animation: rise 160ms ease-out;
+}
+@utility animate-slide-in {
+  animation: slide-in 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
