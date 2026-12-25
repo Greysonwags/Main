@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loopy Links</title>
+<meta name="claude:search" content="A 3D mini golf game that runs in the browser. Pull back from the ball and let go to putt through eighteen handmade holes in three worlds: a windmill meadow, a volcano cove and a neon space station. Play alone, pass and play with up to four people, or against computer players. It also has an endless survival mode with generated holes and perks, and a new three-hole round every day. Also known as crazy golf, putt-putt or minigolf.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Mini golf course. Drag back from the ball to putt, or use the arrow keys to aim and hold Space for power."></canvas>
+
+<div id="hud" hidden>
+  <div id="plate"></div>
+  <div id="tools">
+    <button id="rewind" class="tool" data-act="rewind" hidden></button>
+    <button id="map" class="tool" data-act="map" aria-label="Overhead view"></button>
+    <button id="pause" class="tool" data-act="pause" aria-label="Pause"></button>
+  </div>
+  <div id="chips"></div>
+  <p id="hint" role="status"></p>
+</div>
+<div id="title" aria-hidden="true"></div>
+<output id="power" aria-label="Power" hidden></output>
+<div id="reel" hidden><b>Replay</b><span>Tap to skip</span></div>
+<div id="banner" role="status"></div>
+
+<main id="menu" hidden></main>
+<div id="sheet" hidden></div>
+<div id="toasts" role="status"></div>
+<div id="wait" hidden><i></i><span></span></div>
+<div id="boot"><p>Mowing the greens</p></div>
+<noscript><p class="fail">Loopy Links needs JavaScript to run.</p></noscript>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/polygon-clipping.min.js"></script>
+<script src="src/util.js"></script>
+<script src="src/geom.js"></script>
+<script src="src/physics.js"></script>
+<script src="src/parts.js"></script>
+<script src="src/holes.js"></script>
+<script src="src/solver.js"></script>
+<script src="src/gen.js"></script>
+<script src="src/gfx.js"></script>
+<script src="src/props.js"></script>
+<script src="src/course.js"></script>
+<script src="src/env.js"></script>
+<script src="src/post.js"></script>
+<script src="src/balls.js"></script>
+<script src="src/fx.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/save.js"></script>
+<script src="src/game.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>
