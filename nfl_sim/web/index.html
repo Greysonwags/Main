@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NFL season simulator</title>
+<meta name="claude:search" content="A football season simulator game. Pick any week of the 2026 NFL season, then sim games, whole weeks or the rest of the year with that week's real starting lineups and betting lines. Every game gives a final score and a full box score, with standings, a playoff bracket and custom matchups. The season is drawn as a football field with one stripe per week.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#scores">NFL season simulator</a>
+  <nav aria-label="Views">
+    <a href="#scores" data-tab="scores">Scores</a>
+    <a href="#standings" data-tab="standings">Standings</a>
+    <a href="#playoffs" data-tab="playoffs">Playoffs</a>
+    <a href="#matchup" data-tab="matchup">Any matchup</a>
+  </nav>
+  <span class="host"><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></span>
+</header>
+<section class="turf" id="turf" aria-label="Weeks of the season">
+  <div class="start">
+    <label for="start">Start the season from</label>
+    <select id="start"></select>
+    <button id="reset" class="ghost" type="button">Restart season</button>
+  </div>
+  <div class="field" id="field"></div>
+</section>
+<main id="view" tabindex="-1"><p class="wait">Loading lineups and results…</p></main>
+<footer id="foot"></footer>
+<dialog id="ask"><form method="dialog"><h2></h2><p></p><div class="row"><button value="yes" class="go"></button><button value="no" class="ghost">Cancel</button></div></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

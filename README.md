@@ -72,3 +72,42 @@ drops the balance below $10, and skips markets you already hold.
 ## Tests
 
 `python -m pytest`
+
+# NFL season simulator
+
+Simulates any game of the 2026 NFL season, play by play, and gives you the
+final score and a full box score. Start in any week: results before it are the
+real ones, and everything after it is simulated through the Super Bowl. There
+is no betting in it.
+
+```sh
+python -m nfl_sim                # get the newest lineups and lines, then open the game
+python -m nfl_sim --no-refresh   # open it with the data already on disk
+python -m nfl_sim build          # only refresh the data
+```
+
+It needs Python 3 and nothing else. Your season is saved in the browser.
+
+## Where the data comes from (`nfl_sim/data.py`)
+
+Everything is downloaded from the [nflverse](https://github.com/nflverse)
+project on GitHub: schedule, results, point spreads and totals, rosters, injury
+reports, depth charts, player stats and play-by-play. It is as current as
+nflverse's last update, which is not live to the minute. A download is reused
+for 45 minutes unless you pass `--force`.
+
+## How a game is simulated (`nfl_sim/web/engine.js`)
+
+- The spread and total set how many points each team should score on average.
+  Games without a line yet use team ratings worked out from recent lines.
+- Who gets the ball comes from the lineup for the week you are playing: usage
+  before that week, minus players who are out.
+- Every play is drawn from rates measured in this season's play-by-play, so
+  one game can land far from the average.
+
+After changing the engine's rates, run `node nfl_sim/tools/fit.mjs` and paste
+the result over the `FIT` block, or teams will score more or less than the line says.
+
+## Tests
+
+`node --test tests/*.test.mjs` (Node 20 or later)

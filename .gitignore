@@ -5,3 +5,5 @@ __pycache__/
 .env
 trades.jsonl
 arbs.jsonl
+nfl_sim/cache/
+nfl_sim/web/data/
