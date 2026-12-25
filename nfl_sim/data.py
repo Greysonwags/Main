@@ -176,7 +176,8 @@ class Season:
         self.rate_teams()
 
     def load_games(self):
-        self.games = [g for g in rows(self.f_games) if g["season"] == str(SEASON)]
+        # Real playoff games join this file in January. The game plays its own bracket.
+        self.games = [g for g in rows(self.f_games) if g["season"] == str(SEASON) and g["game_type"] == "REG"]
         for g in self.games:
             g["wk"] = int(g["week"])
         self.games.sort(key=lambda g: (g["wk"], g["gameday"], g["gametime"], g["game_id"]))
@@ -282,7 +283,7 @@ class Season:
         self.scr = defaultdict(float)          # (week, passer) -> scrambles
         self.dropbacks = defaultdict(float)
         self.neutral = defaultdict(lambda: [0.0, 0.0])
-        started = {}                           # (game, team) -> first quarterback to drop back
+        self.started = {}                      # (week, team) -> first quarterback to drop back
         for plays in self.plays.values():
             for p in plays:
                 wk = int(p["week"])
@@ -290,7 +291,7 @@ class Season:
                     who = p["passer_player_id"] or p["rusher_player_id"]
                     self.dropbacks[wk, who] += 1
                     if self.pos.get(who) == "QB":
-                        started.setdefault((p["game_id"], p["posteam"]), who)
+                        self.started.setdefault((wk, p["posteam"]), who)
                     if num(p["qb_scramble"]) == 1:
                         self.scr[wk, p["rusher_player_id"]] += 1
                 if (p["play_type"] in ("run", "pass") and p["down"] in ("1", "2", "1.0", "2.0")
@@ -298,15 +299,15 @@ class Season:
                     cell = self.neutral[wk, p["posteam"]]
                     cell[0] += num(p["qb_dropback"])
                     cell[1] += 1
-        # The schedule sometimes names a starter who never played, so finished games go by the plays.
-        for g in self.games:
-            for side in ("home", "away"):
-                g[side + "_qb_id"] = started.get((g["game_id"], g[side + "_team"]), g[side + "_qb_id"])
         tot = [sum(c[i] for c in self.neutral.values()) for i in (0, 1)]
         self.league_pass = tot[0] / tot[1] if tot[1] else .53
 
     def load_depth(self):
-        """Keep the last depth chart posted before each team's game that week."""
+        """Keep the last full depth chart posted before each team's game that week.
+
+        A chart is now and then posted with whole positions missing, so a few
+        older ones are read too, to fall back on.
+        """
         week_dates = {}
         for wk in range(1, FINAL_WEEK + 1):
             days = [g["gameday"] for g in self.games if g["wk"] == wk]
@@ -326,8 +327,8 @@ class Season:
                 cutoff = (g["gameday"] if g else week_dates[wk]) + "T23:59:59Z"
                 ok = [s for s in stamps if s <= cutoff]
                 if ok:
-                    want[team, wk] = ok[-1]
-                    chosen[team].add(ok[-1])
+                    want[team, wk] = ok[:-8:-1]
+                    chosen[team].update(want[team, wk])
         charts = defaultdict(list)
         with gzip.open(self.f_depth, "rt", encoding="utf-8", newline="") as f:
             reader = csv.reader(f)
@@ -336,9 +337,13 @@ class Season:
             for r in reader:
                 if r[0] in chosen.get(r[it], ()):
                     charts[r[it], r[0]].append((r[ia], integer(r[isl]), integer(r[ir]), r[ig]))
-        self.depth = {key: sorted(charts[key[0], stamp], key=lambda x: (x[2], x[1]))
-                      for key, stamp in want.items()}
-        self.depth_stamp = max(want.values(), default="")
+        def full(chart):
+            return {"QB", "RB", "WR", "TE", *OL_SPOTS} <= {spot for spot, *_ in chart}
+        self.depth, self.depth_stamp = {}, ""
+        for (team, wk), stamps in want.items():
+            stamp = next((s for s in stamps if full(charts[team, s])), stamps[0])
+            self.depth[team, wk] = sorted(charts[team, stamp], key=lambda x: (x[2], x[1]))
+            self.depth_stamp = max(self.depth_stamp, stamp)
 
     # ---- team strength from the betting lines
 
@@ -436,21 +441,13 @@ class Season:
             else:
                 group[pos].add(p)
 
-        # Quarterback: whoever started, or for a game to come the top healthy name on the depth chart.
-        # The schedule names starters for coming games too, but the chart has been right more often.
-        g = self.team_game.get((team, wk))
-        qb = None
-        if g and g["home_score"] != "":
-            qb = g["home_qb_id"] if g["home_team"] == team else g["away_qb_id"]
+        # Quarterback: whoever started, or until the plays are in, the top healthy name on the depth
+        # chart. The schedule file names starters too, but it is wrong more often than the chart.
+        qb = self.started.get((wk, team))
         if not qb:
             qb = next((pid for spot, _, _, pid in self.depth.get((team, wk), ()) if spot == "QB" and pid in act), None)
         if not qb:
-            for w in range(wk, 0, -1):
-                g2 = self.team_game.get((team, w))
-                q = g2 and (g2["home_qb_id"] if g2["home_team"] == team else g2["away_qb_id"])
-                if q and q in act:
-                    qb = q
-                    break
+            qb = next((q for w in range(wk - 1, 0, -1) if (q := self.started.get((w, team))) in act), None)
         if not qb or qb not in self.players:
             qb = (self.ranks(team, wk, group["QB"], {"QB"}) or [None])[0]
 
