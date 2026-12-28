@@ -1,5 +1,4 @@
 {
-  "description": "Impeccable design detector: immediate-tier checks after Edit/Write on UI files, full-rule deep pass on Stop.",
   "hooks": {
     "SessionStart": [
       {
@@ -38,5 +37,31 @@
         ]
       }
     ]
-  }
+  },
+  "enabledPlugins": {
+    "claudex-loop@claudex-loop": true,
+    "hyperframes@hyperframes": true,
+    "last30days@last30days-skill": true
+  },
+  "extraKnownMarketplaces": {
+    "claudex-loop": {
+      "source": {
+        "source": "github",
+        "repo": "chaseai-yt/claudex-loop"
+      }
+    },
+    "hyperframes": {
+      "source": {
+        "source": "github",
+        "repo": "heygen-com/hyperframes"
+      }
+    },
+    "last30days-skill": {
+      "source": {
+        "source": "github",
+        "repo": "mvanhorn/last30days-skill"
+      }
+    }
+  },
+  "description": "Impeccable design detector: immediate-tier checks after Edit/Write on UI files, full-rule deep pass on Stop."
 }

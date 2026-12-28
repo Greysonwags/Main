@@ -5,3 +5,5 @@ __pycache__/
 .env
 trades.jsonl
 arbs.jsonl
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
